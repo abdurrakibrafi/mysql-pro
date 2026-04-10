@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In - LifeLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-header">
+        <h1>Welcome Back</h1>
+        <p>Sign in to continue helping lives</p>
+    </div>
+
+    <div class="login-body">
+
+        <!-- Hidden dummy form to prevent Chrome password manager -->
+        <form style="display:none">
+            <input type="text" name="fakeuser">
+            <input type="password" name="fakepassword">
+        </form>
+
+        <!-- Real Login Form -->
+        <form id="loginForm" autocomplete="off" novalidate>
+            
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" class="input-field" placeholder="Enter your username" required autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="loginPasswordField" class="input-field" placeholder="Enter your password" required autocomplete="new-password">
+            </div>
+
+            <div class="role-selection">
+                <h3>I am a</h3>
+                <div class="roles">
+                    <label class="role-option" data-role="donor">
+                        <input type="radio" name="role" value="donor" required>
+                        <span>Donor</span>
+                    </label>
+                    <label class="role-option" data-role="receiver">
+                        <input type="radio" name="role" value="receiver" required>
+                        <span>Receiver</span>
+                    </label>
+                    <label class="role-option" data-role="admin">
+                        <input type="radio" name="role" value="admin" required>
+                        <span>Admin</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">Sign In</button>
+        </form>
+
+        <div id="message" style="text-align:center; margin-top:15px; font-weight:500;"></div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.role-option').forEach(option => {
+    option.addEventListener('click', function() {
+        document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const role = document.querySelector('input[name="role"]:checked')?.value;
+
+    const loginBtn = document.getElementById('loginBtn');
+    const messageDiv = document.getElementById('message');
+
+    loginBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Signing In...`;
+    loginBtn.disabled = true;
+    messageDiv.innerHTML = '';
+
+    try {
+        const response = await fetch('http://127.0.0.1:2000/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, role }),
+        });
+
+        if (!response.ok) throw new Error('Server responded with error');
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Save user info first
+            localStorage.setItem('username', data.username);
+            localStorage.setItem('fullName', data.fullName);
+
+            messageDiv.style.color = 'green';
+            messageDiv.textContent = 'Login successful! Redirecting...';
+
+            // ✅ Slight delay for Chrome to ignore password popup
+            setTimeout(() => {
+                window.location.href = data.redirectTo;
+            }, 300); // 0.3 seconds is enough
+        } else {
+            messageDiv.style.color = 'red';
+            messageDiv.textContent = data.message || 'Login failed!';
+        }
+    } catch (error) {
+        console.error(error);
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = 'Cannot connect to server. Make sure Node.js is running on port 2000!';
+    } finally {
+        loginBtn.innerHTML = 'Sign In';
+        loginBtn.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approve Pickups - LifeLink</title>
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 10px;
+}
+h2 { text-align: center; margin-bottom: 20px; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+th {
+    background-color: #007BFF;
+    color: white;
+}
+
+button.approve {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button.delete {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button.approve:hover { background-color: #218838; }
+button.delete:hover { background-color: #c82333; }
+</style>
+</head>
+<body>
+
+<h2>Pending Food Donations</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Donor Name</th>
+            <th>Food Item</th>
+            <th>Quantity</th>
+            <th>Pickup Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>John Doe</td>
+            <td>Rice</td>
+            <td>5 kg</td>
+            <td>2026-04-10</td>
+            <td>
+                <button class="approve">Approve</button>
+                <button class="delete">Delete</button>
+            </td>
+        </tr>
+        <tr>
+            <td>Mary Smith</td>
+            <td>Bread</td>
+            <td>20 pcs</td>
+            <td>2026-04-11</td>
+            <td>
+                <button class="approve">Approve</button>
+                <button class="delete">Delete</button>
+            </td>
+        </tr>
+        <tr>
+            <td>Ahmed Khan</td>
+            <td>Vegetables</td>
+            <td>10 kg</td>
+            <td>2026-04-12</td>
+            <td>
+                <button class="approve">Approve</button>
+                <button class="delete">Delete</button>
+            </td>
+        </tr>
+        <!-- Add more rows as needed -->
+    </tbody>
+</table>
+
+<script>
+// Example: alert on Approve/Delete click
+document.querySelectorAll('button.approve').forEach(btn => {
+    btn.addEventListener('click', () => alert('Donation approved!'));
+});
+
+document.querySelectorAll('button.delete').forEach(btn => {
+    btn.addEventListener('click', () => alert('Donation deleted!'));
+});
+</script>
+
+</body>
+</html>

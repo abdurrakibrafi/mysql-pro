@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - LifeLink</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: Inter;
+            margin: 0;
+            background: #f4f6f8;
+        }
+
+        .dashboard-container {
+            display: flex;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #111827;
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .sidebar button {
+            margin-top: 20px;
+            padding: 10px;
+            width: 100%;
+            border: none;
+            background: red;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .donation-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .donation-table th,
+        .donation-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .donation-table th {
+            background: #007BFF;
+            color: white;
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .approve-btn {
+            background: green;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>LifeLink</h2>
+        <p>Admin Panel</p>
+
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+
+        <h1>Admin Dashboard</h1>
+
+        <!-- STATS -->
+        <div class="stats">
+            <div class="stat-box">
+                <h3 id="totalCount">0</h3>
+                <p>Total</p>
+            </div>
+
+            <div class="stat-box">
+                <h3 id="approvedCount">0</h3>
+                <p>Approved</p>
+            </div>
+
+            <div class="stat-box">
+                <h3 id="pendingCount">0</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <table class="donation-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Donor</th>
+                    <th>Food</th>
+                    <th>Qty</th>
+                    <th>Time</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="donationBody">
+                <tr><td colspan="8">Loading...</td></tr>
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+<script>
+
+const API = "http://localhost:2000";
+
+// FORMAT TIME
+function formatDateTime(dt) {
+    if (!dt) return '';
+    const date = new Date(dt);
+
+    return date.toLocaleString('en-GB', {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+// LOAD DONATIONS
+async function loadDonations() {
+    try {
+        const res = await fetch(`${API}/api/donations`);
+        const data = await res.json();
+
+        const body = document.getElementById('donationBody');
+        body.innerHTML = '';
+
+        if (!data.success || data.donations.length === 0) {
+            body.innerHTML = `<tr><td colspan="8">No Data Found</td></tr>`;
+            return;
+        }
+
+        data.donations.forEach(d => {
+            body.innerHTML += `
+                <tr>
+                    <td>${d.id}</td>
+                    <td>${d.donor_name}</td>
+                    <td>${d.food_name}</td>
+                    <td>${d.quantity}</td>
+                    <td>${formatDateTime(d.donation_time)}</td>
+                    <td>${d.location}</td>
+                    <td>${d.status}</td>
+                    <td>
+                        <button class="delete-btn" onclick="deleteDonation(${d.id})">Delete</button>
+
+                        ${d.status !== 'approved'
+                            ? `<button class="approve-btn" onclick="approveDonation(${d.id})">Approve</button>`
+                            : ''}
+                    </td>
+                </tr>
+            `;
+        });
+
+    } catch (err) {
+        console.error(err);
+        document.getElementById('donationBody').innerHTML =
+            `<tr><td colspan="8">Server Error</td></tr>`;
+    }
+}
+
+// APPROVE
+async function approveDonation(id) {
+    try {
+        const res = await fetch(`${API}/api/donations/${id}/approve`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            loadDonations();
+            loadStats();
+        } else {
+            alert("Approve failed");
+        }
+
+    } catch (err) {
+        console.error("APPROVE ERROR:", err);
+        alert("Server error");
+    }
+}
+
+// DELETE
+async function deleteDonation(id) {
+    if (!confirm("Delete this donation?")) return;
+
+    try {
+        const res = await fetch(`${API}/api/donations/${id}`, {
+            method: 'DELETE'
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            loadDonations();
+            loadStats();
+        }
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+// STATS
+async function loadStats() {
+    try {
+        const res = await fetch(`${API}/api/donations`);
+        const data = await res.json();
+
+        if (!data.success) return;
+
+        const donations = data.donations;
+
+        document.getElementById('totalCount').innerText = donations.length;
+        document.getElementById('approvedCount').innerText =
+            donations.filter(d => d.status === 'approved').length;
+
+        document.getElementById('pendingCount').innerText =
+            donations.filter(d => d.status !== 'approved').length;
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+// LOGOUT
+function logout() {
+    window.location.href = "/view/login_view.html";
+}
+
+// INIT
+window.onload = function () {
+    loadDonations();
+    loadStats();
+};
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receiver Dashboard - LifeLink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/recevier_dashboard.css">   <!-- আলাদা CSS -->
+
+    <style>
+        /* Modal Styling */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 900px;
+            height: 80%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-content iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .close {
+            color: #333;
+            font-size: 28px;
+            font-weight: bold;
+            align-self: flex-end;
+            cursor: pointer;
+        }
+
+        /* Quick Action Buttons */
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .action-btn:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <h1>LifeLink</h1>
+            <p>Receiver Panel</p>
+        </div>
+
+        <div class="user-info">
+            <h3>Welcome, Receiver!</h3>
+            <p>Abdur Rakib</p>
+        </div>
+
+        <ul class="nav-menu">
+       
+            <li><a href="/view/login_view.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Receiver Dashboard</h1>
+            <div class="header-right">
+                <i class="fas fa-bell notification-icon"></i>
+                <div class="user-avatar"></div>
+            </div>
+        </div>
+
+        <div class="welcome">
+            <h2>Hello, Abdur Rakib 👋</h2>
+            <p>Find available donations and receive them to fulfill your needs.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Available Donations</h3>
+                <div class="stat-number">8</div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>Pending Requests</h3>
+                <div class="stat-number">2</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="content">
+            <h3>Quick Actions</h3>
+            <div class="quick-actions">
+                <button onclick="openModal('availableDonations')" class="action-btn">
+                    <i class="fas fa-gift"></i> Browse Available Donations
+                </button>
+            
+              
+            </div>
+        </div>
+
+        <!-- Modal Structure -->
+        <div id="popupModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <iframe id="modalFrame" src="" frameborder="0"></iframe>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal JavaScript -->
+<script>
+function openModal(page) {
+    const modal = document.getElementById('popupModal');
+    const iframe = document.getElementById('modalFrame');
+
+    // Load the page inside iframe
+    if(page === 'availableDonations') {
+        iframe.src = '/view/available_donation.html';
+    } else if(page === 'myReceived') {
+        iframe.src = 'myReceived.html';
+    }
+
+    modal.style.display = 'block';
+}
+
+function closeModal() {
+    const modal = document.getElementById('popupModal');
+    const iframe = document.getElementById('modalFrame');
+
+    iframe.src = ''; // Reset iframe
+    modal.style.display = 'none';
+}
+
+// Close modal if click outside content
+window.onclick = function(event) {
+    const modal = document.getElementById('popupModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Available Donations</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/availableDonations.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Available Donations 🍱</h1>
+
+    <div id="donationList" class="donation-list"></div>
+
+</div>
+
+<script>
+
+// ✅ Dummy Data
+const donations = [
+    {
+        id: 1,
+        food_name: "Chicken Biryani",
+        quantity: "5 Plates",
+        description: "Fresh and hot biryani",
+        location: "Mirpur-10"
+    },
+    {
+        id: 2,
+        food_name: "Fruits Pack",
+        quantity: "10 Packs",
+        description: "Apple, Banana, Orange",
+        location: "Dhanmondi"
+    },
+    {
+        id: 3,
+        food_name: "Rice & Curry",
+        quantity: "8 Boxes",
+        description: "Rice with vegetable curry",
+        location: "Uttara"
+    }
+];
+
+// ✅ Load Dummy Data
+function loadDonations() {
+    const container = document.getElementById('donationList');
+    container.innerHTML = '';
+
+    donations.forEach(item => {
+        container.innerHTML += `
+            <div class="card">
+                <h2>${item.food_name}</h2>
+                <p><b>Quantity:</b> ${item.quantity}</p>
+                <p><b>Description:</b> ${item.description}</p>
+                <p><b>Location:</b> ${item.location}</p>
+                <button onclick="requestDonation(${item.id})">
+                    Request
+                </button>
+            </div>
+        `;
+    });
+}
+
+// ✅ Request Button (Dummy)
+function requestDonation(id) {
+    alert("Request sent for Donation ID: " + id + " ✅");
+}
+
+// Page Load
+loadDonations();
+
+</script>
+
+</body>
+</html>

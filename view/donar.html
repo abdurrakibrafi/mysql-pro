@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard - LifeLink</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/donar.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+    
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <h1>LifeLink</h1>
+            <p>Food Donation</p>
+        </div>
+
+        <div class="user-info">
+            <h3>Donor Panel</h3>
+            <p id="userFullName">Loading...</p>
+        </div>
+
+        <ul class="nav-menu">
+            <li><a href="#" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#" onclick="openAddDonationModal()"><i class="fas fa-plus-circle"></i> Add Donation</a></li>
+           
+            <li><a href="#" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Donor Dashboard</h1>
+            <div style="font-size: 16px; color: #666;">
+                Welcome, <span id="welcomeName"></span>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Posts</h3>
+                <div class="stat-number">12</div>
+            </div>
+            <div class="stat-card">
+                <h3>Available</h3>
+                <div class="stat-number">8</div>
+            </div>
+            <div class="stat-card">
+                <h3>Collected</h3>
+                <div class="stat-number">4</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="content">
+            <h3>Quick Actions</h3>
+            <div class="quick-actions">
+                <button onclick="openAddDonationModal()" class="action-btn">
+                    <i class="fas fa-plus"></i> Add New Donation
+                </button>
+                <button onclick="window.location.href='myDonations.html'" class="action-btn">
+                    <i class="fas fa-list"></i> View My Donations
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="addDonationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Add New Food Donation</h2>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+
+        <form>
+            <div class="modal-body">
+                <input type="text" placeholder="Food Name" required>
+                <input type="text" placeholder="Quantity" required>
+                <input type="datetime-local" required>
+                <input type="text" placeholder="Location" required>
+                <textarea placeholder="Description"></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" onclick="closeModal()">Cancel</button>
+                <button type="submit">Post Donation</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Logged out successfully</span>
+</div>
+
+<script>
+    // ✅ LOAD USER NAME (FINAL FIX)
+    function loadUserInfo() {
+        const fullName = localStorage.getItem('fullName');
+
+        if (fullName && fullName !== "null" && fullName !== "undefined") {
+            document.getElementById('userFullName').innerText = fullName;
+            document.getElementById('welcomeName').innerText = fullName;
+        } else {
+            // ❌ not logged in → redirect
+            window.location.href = "/view/login_view.html";
+        }
+    }
+
+    // ✅ LOGOUT
+    function logoutUser() {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMessage').textContent = "Logged out successfully";
+
+        toast.classList.add('show');
+
+        localStorage.clear();
+
+        setTimeout(() => {
+            window.location.href = "/view/login_view.html";
+        }, 1500);
+    }
+
+    // ✅ MODAL
+    function openAddDonationModal() {
+        document.getElementById('addDonationModal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('addDonationModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('addDonationModal');
+        if (event.target === modal) closeModal();
+    }
+
+    // 🚀 PAGE LOAD
+    window.onload = loadUserInfo;
+</script>
+
+<style>
+.toast {
+    visibility: hidden;
+    min-width: 280px;
+    background: #333;
+    color: #fff;
+    border-radius: 8px;
+    padding: 14px 20px;
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.toast.show {
+    visibility: visible;
+}
+</style>
+
+</body>
+</html>

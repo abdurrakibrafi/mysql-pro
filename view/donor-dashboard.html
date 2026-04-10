@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donor Dashboard - LifeLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/css/donar.css">
+<style>
+.modal {
+  display: none; position: fixed; z-index: 1000;
+  padding-top: 80px; left: 0; top: 0;
+  width: 100%; height: 100%; overflow: auto;
+  background-color: rgba(0,0,0,0.5);
+}
+.modal-content {
+  background: #fff; margin: auto; padding: 24px;
+  border-radius: 12px; width: 90%; max-width: 500px;
+}
+.modal-header {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 16px;
+}
+.modal-header h2 { margin: 0; font-size: 18px; }
+.close-btn { font-size: 24px; cursor: pointer; color: #999; }
+.close-btn:hover { color: #333; }
+.modal-body input,
+.modal-body textarea,
+.modal-body select {
+  width: 100%; padding: 10px 12px; margin: 6px 0;
+  border-radius: 8px; border: 1px solid #ddd;
+  font-size: 14px; font-family: inherit;
+  box-sizing: border-box;
+}
+.modal-body textarea { min-height: 80px; resize: vertical; }
+.modal-footer {
+  display: flex; justify-content: flex-end;
+  gap: 10px; margin-top: 16px;
+}
+.modal-footer button {
+  padding: 9px 18px; border: none;
+  border-radius: 8px; cursor: pointer; font-size: 14px;
+}
+.btn-cancel { background: #f1f1f1; color: #555; }
+.btn-submit { background: #28a745; color: white; }
+.btn-submit:hover { background: #218838; }
+.toast {
+  visibility: hidden; min-width: 260px;
+  background: #333; color: #fff; border-radius: 8px;
+  padding: 14px 20px; position: fixed;
+  bottom: 30px; left: 50%; transform: translateX(-50%);
+  z-index: 2000; display: flex; align-items: center; gap: 10px;
+  transition: opacity 0.3s;
+}
+.toast.show { visibility: visible; }
+</style>
+</head>
+<body>
+
+<div class="dashboard-container">
+  <div class="sidebar">
+    <div class="logo">
+      <h1>LifeLink</h1>
+      <p>Food Donation</p>
+    </div>
+    <div class="user-info">
+      <h3>Donor Panel</h3>
+      <p id="userFullName">Loading...</p>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="#" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+      <li><a href="#" onclick="openModal()"><i class="fas fa-plus-circle"></i> Add Donation</a></li>
+    
+      <li><a href="#" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <h1>Donor Dashboard</h1>
+      <div style="font-size:16px;color:#666">
+        Welcome, <span id="welcomeName"></span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <h3>Total Posts</h3>
+        <div class="stat-number" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Available</h3>
+        <div class="stat-number" id="statAvailable">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Collected</h3>
+        <div class="stat-number" id="statCollected">0</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <h3>Quick Actions</h3>
+      <div class="quick-actions">
+        <button onclick="openModal()" class="action-btn">
+          <i class="fas fa-plus"></i> Add New Donation
+        </button>
+        <button onclick="openAllDonations()" class="action-btn">
+  <i class="fas fa-list"></i> View All Donations
+</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="donationModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add New Food Donation</h2>
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+    </div>
+    <form id="donationForm">
+      <div class="modal-body">
+        <input type="text" id="foodName" placeholder="Food Name" required>
+        <input type="text" id="quantity" placeholder="Quantity (e.g. 5 kg)" required>
+        <input type="datetime-local" id="donationTime" required>
+        <input type="text" id="location" placeholder="Pickup Location" required>
+        <textarea id="description" placeholder="Description (optional)"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-submit" id="submitBtn">Post Donation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- ALL DONATIONS MODAL -->
+<div id="allDonationsModal" class="modal">
+  <div class="modal-content">
+
+    <div class="modal-header">
+      <h2>All Donations</h2>
+      <span class="close-btn" onclick="closeAllModal()">&times;</span>
+    </div>
+
+    <div id="allDonationList"></div>
+
+  </div>
+</div>
+
+
+<!-- Toast -->
+<div id="toast" class="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+const API = 'http://localhost:2000';
+
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.style.background = isError ? '#dc3545' : '#333';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+async function loadStats() {
+    const name = localStorage.getItem('fullName');
+    if (!name) return;
+    try {
+        const res = await fetch(`${API}/api/stats/${encodeURIComponent(name)}`);
+        const data = await res.json();
+        if (data.success) {
+            document.getElementById('statTotal').textContent = data.total;
+            document.getElementById('statAvailable').textContent = data.available;
+            document.getElementById('statCollected').textContent = data.collected;
+        }
+    } catch(e) { console.error('Stats error', e); }
+}
+
+function loadUserInfo() {
+    const name = localStorage.getItem('fullName') || 'Donor';
+    document.getElementById('userFullName').textContent = name;
+    document.getElementById('welcomeName').textContent = name;
+    loadStats();
+}
+
+function openModal() {
+    document.getElementById('donationModal').style.display = 'block';
+}
+function closeModal() {
+    document.getElementById('donationModal').style.display = 'none';
+}
+window.onclick = e => {
+    if (e.target.id === 'donationModal') closeModal();
+};
+
+document.getElementById('donationForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Posting...';
+
+    const donation = {
+        donor_name: localStorage.getItem('fullName') || 'Anonymous',
+        food_name:  document.getElementById('foodName').value.trim(),
+        quantity:   document.getElementById('quantity').value.trim(),
+        donation_time: document.getElementById('donationTime').value,
+        location:   document.getElementById('location').value.trim(),
+        description: document.getElementById('description').value.trim()
+    };
+
+    try {
+        const res = await fetch(`${API}/api/donations`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(donation)
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            showToast('Donation posted successfully!');
+            closeModal();
+            this.reset();
+            loadStats();
+        } else {
+            showToast(data.message || 'Failed to post', true);
+        }
+    } catch (err) {
+        console.error(err);
+        showToast('Cannot connect to server!', true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Post Donation';
+    }
+});
+
+function logoutUser() {
+    localStorage.clear();
+    showToast('Logged out');
+    setTimeout(() => window.location.href = '/view/login_view.html', 1500);
+}
+
+
+
+// OPEN MODAL
+function openAllDonations() {
+    document.getElementById('allDonationsModal').style.display = 'block';
+    loadAllDonations();
+}
+
+// CLOSE MODAL
+function closeAllModal() {
+    document.getElementById('allDonationsModal').style.display = 'none';
+}
+
+// LOAD ALL DONATIONS
+async function loadAllDonations() {
+    try {
+        const res = await fetch(`${API}/api/donations`);
+        const data = await res.json();
+
+        const list = document.getElementById('allDonationList');
+        list.innerHTML = '';
+
+        if (!data.success || data.donations.length === 0) {
+            list.innerHTML = "<p>No donations found</p>";
+            return;
+        }
+
+        data.donations.forEach(d => {
+            const div = document.createElement('div');
+
+            div.style = `
+                padding:12px;
+                border:1px solid #ddd;
+                margin:8px 0;
+                border-radius:8px;
+                background:#fafafa;
+            `;
+
+            div.innerHTML = `
+                <b>Food:</b> ${d.food_name} <br>
+                <b>Quantity:</b> ${d.quantity} <br>
+                <b>Location:</b> ${d.location} <br>
+                <b>Status:</b> ${d.status || 'available'} <br><br>
+
+                <button onclick="deleteDonation(${d.id})"
+                    style="
+                        background:red;
+                        color:white;
+                        border:none;
+                        padding:6px 10px;
+                        border-radius:5px;
+                        cursor:pointer;
+                    ">
+                    Delete
+                </button>
+            `;
+
+            list.appendChild(div);
+        });
+
+    } catch (err) {
+        console.error(err);
+        showToast('Server error loading donations', true);
+    }
+}
+
+// DELETE DONATION
+async function deleteDonation(id) {
+    if (!confirm('Are you sure to delete this donation?')) return;
+
+    try {
+        const res = await fetch(`${API}/api/donations/${id}`, {
+            method: 'DELETE'
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            showToast('Deleted successfully');
+            loadAllDonations(); // refresh
+            loadStats();        // update stats
+        } else {
+            showToast('Delete failed', true);
+        }
+
+    } catch (err) {
+        console.error(err);
+        showToast('Server error', true);
+    }
+}
+
+// CLOSE OUTSIDE CLICK
+window.addEventListener('click', function(e) {
+    const modal = document.getElementById('allDonationsModal');
+    if (e.target === modal) closeAllModal();
+});
+
+
+
+window.onload = loadUserInfo;
+</script>
+</body>
+</html>
